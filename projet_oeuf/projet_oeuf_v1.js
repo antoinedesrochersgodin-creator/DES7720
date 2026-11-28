@@ -46,7 +46,7 @@ async function boucleCapteur() {
 }
 
 function draw() {
-  background(255);
+  background(254);
 
   // --- 1. Le texte (dessiné en premier, sans rotation ni lumière) ---
   push();
