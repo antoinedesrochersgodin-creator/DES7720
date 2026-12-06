@@ -1,11 +1,14 @@
 const IP_FEATHER = "192.168.0.197";
-const NB_TEXTURES = 30;   // nombre total d'images
+const NB_TEXTURES = 30;   // nombre d'images de texture
+const NB_SONS = 4;        // <-- mets ici le nombre de fichiers crac_X.wav
 
 let oeuf3D;
 let maFont;
 
-let textures = [];      // la liste des 30 images
-let numero = 0;         // image affichée : 0 = texture_oeuf_01 ... 29 = texture_oeuf_30
+let textures = [];
+let flashrouge = 0;
+let sons = [];            // la liste des sons de craquement
+let numero = 0;
 let dernierImpact = 0;
 
 let pitch = 0;
@@ -18,9 +21,13 @@ let enCours = false;
 function preload() {
   oeuf3D = loadModel("Egg_OBJ.obj", true);
 
-  // Boucle : i va de 0 à 29, et le fichier est i + 1 (de 1 à 30)
   for (let i = 0; i < NB_TEXTURES; i++) {
     textures[i] = loadImage("texture/texture_oeuf_" + nf(i + 1, 2) + ".png");
+  }
+
+  // Les sons s'appellent crac_1.wav, crac_2.wav... (sans zéro devant)
+  for (let i = 0; i < NB_SONS; i++) {
+    sons[i] = loadSound("son/crac_" + (i + 1) + ".wav");
   }
 
   maFont = loadFont("Sixtyfour-Regular-VariableFont_BLED,SCAN.ttf");
@@ -59,20 +66,30 @@ async function boucleCapteur() {
 }
 
 function draw() {
-  background(255);
+ flashrouge = flashrouge * 0.92;
+
+let g = lerp(255, 40, flashrouge);
+background(255, g, g);
 
   // --- Détection d'impact ---
   if (force > 25 && millis() - dernierImpact > 500) {
     dernierImpact = millis();
 
-    // On avance d'une image, sans dépasser la dernière
+    flashrouge = 1;
+
+    // Texture suivante
     if (numero < NB_TEXTURES - 1) {
       numero = numero + 1;
     }
-    console.log("IMPACT ! force =", force, " -> texture", numero + 1);
+
+    // Son au hasard : floor(random(5)) donne 0, 1, 2, 3 ou 4
+    let choix = floor(random(NB_SONS));
+    sons[choix].play();
+
+    console.log("IMPACT ! force =", force, " -> texture", numero + 1, " son", choix + 1);
   }
 
-  // --- Le texte (fixe, en haut) ---
+  // --- Le texte ---
   push();
   fill(0);
   noStroke();
@@ -99,7 +116,11 @@ function draw() {
   model(oeuf3D);
 }
 
-// Touche "r" : revient à la première image
+// Un clic sur la page débloque le son (obligatoire dans les navigateurs)
+function mousePressed() {
+  userStartAudio();
+}
+
 function keyPressed() {
   if (key === "r") {
     numero = 0;
