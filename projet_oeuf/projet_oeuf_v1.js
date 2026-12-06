@@ -2,6 +2,13 @@ const IP_FEATHER = "192.168.0.197";
 const NB_TEXTURES = 30;   // nombre d'images de texture
 const NB_SONS = 4;        // <-- mets ici le nombre de fichiers crac_X.wav
 
+const NB_VIE = 11;            // nombre de fichiers lavie_XX.wav
+const CHANCE_SAMPLE = 0.35;   // 0.35 = environ 1 coup sur 3 déclenche un sample
+const MIN_SANS_SAMPLE = 1;    // minimum de coups "crac seul" entre deux samples
+
+let vie = [];                 // la liste des samples
+let coupsSansSample = MIN_SANS_SAMPLE;  // à 1 au départ : le 1er coup peut déjà avoir un sample
+
 let oeuf3D;
 let maFont;
 
@@ -25,6 +32,9 @@ function preload() {
     textures[i] = loadImage("texture/texture_oeuf_" + nf(i + 1, 2) + ".png");
   }
 
+   for (let i = 0; i < NB_VIE; i++) {
+    vie[i] = loadSound("vie/lavie_" + nf(i + 1, 2) + ".wav");
+  }
   // Les sons s'appellent crac_1.wav, crac_2.wav... (sans zéro devant)
   for (let i = 0; i < NB_SONS; i++) {
     sons[i] = loadSound("son/crac_" + (i + 1) + ".wav");
@@ -85,6 +95,16 @@ background(255, g, g);
     // Son au hasard : floor(random(5)) donne 0, 1, 2, 3 ou 4
     let choix = floor(random(NB_SONS));
     sons[choix].play();
+
+        // Sample "vie" : seulement si assez de coups sans sample ET si le hasard le veut
+    if (coupsSansSample >= MIN_SANS_SAMPLE && random() < CHANCE_SAMPLE) {
+      let choixVie = floor(random(NB_VIE));
+      vie[choixVie].play();
+      coupsSansSample = 0;               // on repart de zéro
+      console.log("  + sample vie", choixVie + 1);
+    } else {
+      coupsSansSample = coupsSansSample + 1;   // un coup "crac seul" de plus
+    }
 
     console.log("IMPACT ! force =", force, " -> texture", numero + 1, " son", choix + 1);
   }

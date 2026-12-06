@@ -16,4 +16,16 @@ J'ai effectué des test en branchant mon contrôleur MPU6050 (un accéléromètr
 
 Pour poursuivre dans la thématique oeuf, j'ai simplement voulu commencé par afficher un oeuf 3D dont la position est affectée par le senseur. 
 
-<img src="images/avance_projet.jpg" width="300" alt="Oeuf 3D">
+<img src="images/avance_projet.jpg" width="300" alt="Oeuf 3D">\
+
+**06 Décembre 2026**\
+J'ai rajouter une interaction interressante, où en tappant mon accelerometre sur mon bureau je fais craquer l'oeuf. J'ai également rajouter un changement dans le background à ce moment là, le fond devient momentanément rouge, comme si l'oeuf prenait du dommage. Ça donne le feeling qu'on lui fait mal, c'est inconfortable. (j'ai pensé à rajouter des bruits de douleur pour amplifier ce feeling.)
+
+Mais ce n'est pas ce que j'avais en tête pour aujourd'hui, j'ai continuer en insérant des bout d'audio de toune Queb qui parlent de la vie. Des petits segments. Entre temps mon MPU6050 a buggé et mon oeuf c'est mis a gigoter d'une drole de manière, ça m'a donné l'impression qu'il allait exploser. (je me garde ça pour plus tard)
+
+<video src="video/video_projet_1.mp4" width="600" controls></video>\
+
+J'ai ensuite eu ce bug par la suite avec les chansons et ça m'a créé une scène véritablement cacophonique, je me suis alors dit - oh la la c'est ça qui faut que j'explore davantage - le côté absurde, car c'est ça la vie enfait, c'est absurde. héhé :P :$\
+
+
+<video src="video/video_projet_2.mp4" width="600" controls></video>\
