@@ -45,5 +45,5 @@ Surprendre la personne qui est habituée de shaker l'oeuf en le faisant briser q
 Aller vers la perte de sens - dérive vers l'absurde
 peaufiner une fin pour avoir un loop dans l'expérience
 
-<img src="images/test_classe.jpg" width="300" alt="Charles Oeuf">
+<img src="images/test_classe.jpeg" width="300" alt="Charles Oeuf">
 
