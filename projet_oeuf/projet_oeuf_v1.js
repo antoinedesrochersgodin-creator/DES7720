@@ -1,10 +1,10 @@
-
 // ========================================
 // ADRESSE DU FEATHER
 // ========================================
 
 let ipFeather = "192.168.0.197";
 
+// 0 = mots et pluie, 1 = espace (terre), 2 = étoiles et mots
 let scene = 0;
 let police;
 let police2;
@@ -85,6 +85,61 @@ let rotationFondYCible = 0;
 // Chaque spin = 36 degrés
 let angleParSpin = Math.PI / 5;
 
+// ========================================
+// FIN DE LA SCÈNE 2 -> DÉBUT DE LA SCÈNE 3
+// ========================================
+
+let scene2Terminee = false;
+let tempsFinScene2 = 0;
+let delaiAvantScene3 = 3000;   // pause (ms) après la dernière rotation, avant la scène 3
+
+// ========================================
+// SCÈNE 3 : LES ÉTOILES
+// ========================================
+
+// --- Les images ---
+let nbEtoiles = 20;       // nombre d'images dans texture_etoile (01.jpg, 02.jpg...)
+let nbImagesMots = 7;     // nombre d'images dans texture_mot
+let etoiles = [];
+let imagesMots = [];
+
+// L'image qui mélange les textures (elle sert pour l'oeuf ET pour le fond)
+let melange;
+
+// --- Réglages du défilement ---
+let dureeParImage = 100;  // temps pour chaque image en ms (plus petit = plus rapide)
+let partFondu = 0.5;      // 0.5 = le fondu prend la moitié du temps de chaque image
+
+// --- Réglages du secouage ---
+let dureeMot = 1800;      // temps pendant lequel la texture "mot" reste affichée (ms)
+
+// Pour chacun des 7 secouages :
+// combien de dernières données on regarde, et la moyenne à dépasser
+let fenetres = [5, 7, 9, 11, 13, 15, 17];
+let seuils = [14, 16, 18, 20, 23, 25, 28];
+
+// --- Sons ---
+let nbSons = 7;           // nombre de fichiers dans son_scene3
+let sons = [];
+let trame;
+let volTrame = 0.4;         // volume normal de la trame
+let volTrameBaisse = 0.2;   // volume de la trame pendant un sample
+let volSample = 10;          // volume des samples (1 = normal, plus grand = plus fort)
+
+// --- Variables ---
+let historique = [];      // les dernières valeurs de force reçues
+let etape = 0;            // combien de secouages ont déjà réussi
+let motActif = false;     // true pendant que la texture "mot" est affichée
+let debutMot = 0;
+let indexMot = 0;
+
+let tailleSymbole = 0.4;  // taille du symbole : 1 = toute la texture, 0.4 = 40 %
+let decalageX = 0;        // pour déplacer le symbole (en pixels de texture)
+let decalageY = 0;
+
+// Le petit texte d'information de la scène 3 (touche D pour le cacher)
+let infos;
+
 
 // ========================================
 // CHARGEMENT DES FICHIERS
@@ -108,6 +163,23 @@ function preload() {
       loadImage("texture_terre/terre_UV_" + numero + ".png")
     );
   }
+
+  // Scène 3 : les étoiles
+  for (let i = 0; i < nbEtoiles; i++) {
+    etoiles[i] = loadImage("texture_etoile/" + nf(i + 1, 2) + ".jpg");
+  }
+
+  // Scène 3 : les symboles
+  for (let i = 0; i < nbImagesMots; i++) {
+    imagesMots[i] = loadImage("texture_mot/" + nf(i + 1, 2) + ".jpg");
+  }
+
+  // Scène 3 : les sons
+  for (let i = 0; i < nbSons; i++) {
+    sons[i] = loadSound("son_scene3/" + nf(i + 1, 2) + ".wav");
+  }
+
+  trame = loadSound("son_scene3/trame.wav");
 }
 
 
@@ -131,6 +203,17 @@ function setup() {
     colonnes[i] = floor(random(0, 50));
 
   }
+
+  // Scène 3 : l'image de mélange a la même taille que les images d'étoiles
+  melange = createGraphics(etoiles[0].width, etoiles[0].height);
+  melange.pixelDensity(1);
+
+  // Scène 3 : le texte d'information en haut à gauche (caché au départ)
+  infos = createDiv("");
+  infos.position(10, 10);
+  infos.style("color", "white");
+  infos.style("font-family", "monospace");
+  infos.hide();
 
   // Lire le Feather 10 fois par seconde
   setInterval(lireCapteur, 100);
@@ -166,6 +249,14 @@ async function lireCapteur() {
     gx = parseFloat(valeurs[3]);
     force = parseFloat(valeurs[6]);
 
+    // Pour la scène 3 : on garde les 30 dernières valeurs de force
+    if (!isNaN(force)) {
+      historique.push(force);
+      if (historique.length > 30) {
+        historique.shift();
+      }
+    }
+
     console.log("GX reçu :", gx);
 
   } catch (erreur) {
@@ -175,6 +266,60 @@ async function lireCapteur() {
   }
 
   enCours = false;
+}
+
+
+// ========================================
+// CHANGEMENT DE SCÈNE
+// ========================================
+
+function changerScene(numero) {
+
+  // On arrête les sons et le texte de la scène 3
+  trame.stop();
+  for (let i = 0; i < nbSons; i++) {
+    sons[i].stop();
+  }
+  infos.hide();
+
+  scene = numero;
+
+  // Scène 1 (mots et pluie) : tout est remis à zéro
+  if (numero == 0) {
+    nbmots = 0;
+    textureIndex = 0;
+    rotationFondY = 0;
+    rotationFondYCible = 0;
+    scene2Terminee = false;
+    impactArme = true;
+    gxDeclenche = false;
+  }
+
+  // Scène 2 (espace)
+  if (numero == 1) {
+    textureIndex = 0;
+    rotationFondY = 0;
+    rotationFondYCible = 0;
+    scene2Terminee = false;
+
+    // Attendre que GX redescende avant d'autoriser le premier spin
+    gxDeclenche = true;
+  }
+
+  // Scène 3 (étoiles)
+  if (numero == 2) {
+    etape = 0;
+    motActif = false;
+    historique = [];
+
+    infos.show();
+
+    // La trame démarre en fondu et tourne en boucle
+    userStartAudio();
+    trame.setVolume(0);
+    trame.loop();
+    trame.setVolume(volTrame, 2);
+  }
 }
 
 
@@ -228,14 +373,7 @@ function gererImpact() {
       } else {
 
         // Passage à la scène 2
-        scene = 1;
-
-        // Première texture
-        textureIndex = 0;
-
-        // Attendre que GX redescende avant
-        // d'autoriser le premier spin
-        gxDeclenche = true;
+        changerScene(1);
       }
     }
   }
@@ -246,12 +384,12 @@ function gererImpact() {
 
   if (scene == 1) {
 
-    if (gx >= 8.731 && !gxDeclenche) {
+    if (gx >= 8.731 && !gxDeclenche && !scene2Terminee) {
 
       gxDeclenche = true;
 
       // Avancer la texture de l'oeuf
-      textureIndex = min(textureIndex + 1, 7);
+      textureIndex = min(textureIndex + 1, texturesTerre.length - 1);
 
       // Faire tourner le panorama de 36°
       // Sens : droite vers gauche
@@ -260,6 +398,12 @@ function gererImpact() {
       console.log("SPIN !");
       console.log("Texture :", textureIndex + 1);
       console.log("Rotation cible :", degrees(rotationFondYCible));
+
+      // Dernière texture atteinte : c'était la dernière rotation
+      if (textureIndex == texturesTerre.length - 1) {
+        scene2Terminee = true;
+        tempsFinScene2 = millis();
+      }
     }
 
     // Réarmer lorsque GX redescend
@@ -267,6 +411,11 @@ function gererImpact() {
 
       gxDeclenche = false;
 
+    }
+
+    // Après la dernière rotation et une courte pause : scène 3
+    if (scene2Terminee && millis() - tempsFinScene2 > delaiAvantScene3) {
+      changerScene(2);
     }
   }
 }
@@ -340,6 +489,10 @@ function draw() {
 
     scene2();
 
+  } else if (scene == 2) {
+
+    scene3();
+
   }
 }
 
@@ -362,7 +515,7 @@ function scene2() {
   noStroke();
 
   // Rotation horizontale du panorama
-  rotateY(PI +rotationFondY);
+  rotateY(PI + rotationFondY);
 
   // Inverser la sphère pour voir l'intérieur
   scale(-1, 1, 1);
@@ -528,4 +681,212 @@ function sceneMots() {
   model(oeuf);
 
   pop();
+}
+
+
+// ========================================
+// SCÈNE 3 : LES ÉTOILES
+// ========================================
+
+function scene3() {
+
+  background(0);
+
+  verifierSecouage();
+  dessinerMelange();
+  afficherInfos();
+
+  // --- Le fond : la même texture, avec une opacité basse ---
+  noLights();
+  push();
+  translate(0, 0, -400);
+  noStroke();
+  tint(255, 70);          // 70 sur 255 = opacité basse
+  texture(melange);
+  plane(1600, 1600);
+  pop();
+  tint(255);
+
+  // --- Les lumières de l'oeuf ---
+  ambientLight(150);
+  directionalLight(255, 255, 255, 0, 0.5, -1);
+
+  // --- L'oeuf avec la texture ---
+  push();
+
+  translate(0, -40, 0);
+
+  // Ces deux lignes servent à mettre l'oeuf debout
+  rotateZ(PI * 2);
+  rotateX(PI);
+
+  noStroke();
+  texture(melange);
+  model(oeuf);
+
+  pop();
+}
+
+// Moyenne des n dernières valeurs (0 s'il n'y en a pas encore assez)
+function moyenneDernieres(n) {
+  if (historique.length < n) {
+    return 0;
+  }
+
+  let somme = 0;
+  for (let i = historique.length - n; i < historique.length; i++) {
+    somme = somme + historique[i];
+  }
+  return somme / n;
+}
+
+// On affiche la texture "mot" et on joue le sample
+function declencherMot() {
+  motActif = true;
+  debutMot = millis();
+  indexMot = min(etape, nbImagesMots - 1);
+
+  // Le son du même numéro que le secouage
+  let indexSon = min(etape, nbSons - 1);
+
+  // On baisse la trame pendant que le sample joue
+  trame.setVolume(volTrameBaisse, 0.2);
+
+  // Quand le sample est terminé, la trame revient à son volume normal
+  sons[indexSon].onended(function () {
+    trame.setVolume(volTrame, 0.5);
+  });
+
+  sons[indexSon].setVolume(volSample);
+  sons[indexSon].play();
+
+  if (etape < fenetres.length) {
+    etape = etape + 1;
+  }
+
+  // On vide l'historique : le prochain secouage doit repartir de zéro
+  historique = [];
+}
+
+function verifierSecouage() {
+  // Pendant que le mot est affiché, on attend la fin des 1,8 seconde
+  if (motActif == true) {
+    if (millis() - debutMot > dureeMot) {
+      motActif = false;
+      historique = [];
+    }
+    return;
+  }
+
+  // Les 7 secouages sont déjà faits
+  if (etape >= fenetres.length) {
+    return;
+  }
+
+  // Est-ce que la moyenne des dernières données dépasse le seuil de cette étape ?
+  if (moyenneDernieres(fenetres[etape]) > seuils[etape]) {
+    declencherMot();
+  }
+}
+
+// Dessine la texture du moment dans l'image "melange"
+function dessinerMelange() {
+  let w = melange.width;
+  let h = melange.height;
+
+  melange.background(255);
+
+  // Pendant le mot, on affiche juste l'image du mot
+  if (motActif == true) {
+
+    let img = imagesMots[indexMot];
+
+    // On garde les proportions de l'image du mot
+    let largeur = w * tailleSymbole;
+    let hauteur = largeur * img.height / img.width;
+
+    melange.push();
+    melange.translate(w / 2 + decalageX, h / 2 + decalageY);   // on va au centre du symbole
+    melange.rotate(-HALF_PI);                                  // rotation de 90°
+    melange.imageMode(CENTER);
+    melange.image(img, 0, 0, largeur, hauteur);                // 0, 0 = le centre où on est
+    melange.pop();
+
+    melange.imageMode(CORNER);
+    return;
+  }
+
+  // Sinon : défilement des étoiles avec fondu enchaîné
+  let position = millis() / dureeParImage;
+  let i = floor(position) % nbEtoiles;
+  let suivante = (i + 1) % nbEtoiles;
+  let avancement = position - floor(position);   // va de 0 à 1 pour chaque image
+
+  melange.image(etoiles[i], 0, 0, w, h);
+
+  // À la fin de chaque image, la suivante apparaît peu à peu par-dessus
+  let debutFondu = 1 - partFondu;
+  if (avancement > debutFondu) {
+    let alpha = map(avancement, debutFondu, 1, 0, 255);
+    melange.tint(255, alpha);
+    melange.image(etoiles[suivante], 0, 0, w, h);
+    melange.noTint();
+  }
+}
+
+function afficherInfos() {
+  let texte = "origines de la : "  + " vie ";
+  //texte = texte + "<br>force : " ;
+
+  if (etape < fenetres.length) {
+    let n = fenetres[etape];
+    texte = texte + "<br>quelle " +  " est-elle  " ;
+    texte = texte + "<br>pourquoi ? " ;
+  } else {
+    texte = texte + "<br>???";
+  }
+
+  infos.html(texte);
+}
+
+
+// ========================================
+// CLAVIER ET SOURIS
+// ========================================
+
+function keyPressed() {
+
+  // R ou 1 : on recommence tout depuis la scène 1
+  if (key == "r" || key == "1") {
+    changerScene(0);
+  }
+
+  // 2 : saute directement à la scène 2 (espace)
+  if (key == "2") {
+    changerScene(1);
+  }
+
+  // 3 : saute directement à la scène 3 (étoiles)
+  if (key == "3") {
+    changerScene(2);
+  }
+
+  // S : simule un secouage dans la scène 3 (pour tester sans le MPU)
+  if (key == "s" && scene == 2) {
+    declencherMot();
+  }
+
+  // D : cache ou montre le texte d'information de la scène 3
+  if (key == "d" && scene == 2) {
+    if (infos.style("display") == "none") {
+      infos.show();
+    } else {
+      infos.hide();
+    }
+  }
+}
+
+// Un clic sur la page débloque le son (obligatoire dans les navigateurs)
+function mousePressed() {
+  userStartAudio();
 }
