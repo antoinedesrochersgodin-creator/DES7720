@@ -33,8 +33,8 @@ J'ai ensuite eu ce bug par la suite avec les chansons et ça m'a créé une scè
 **Dimanche 13 décembre**\
 J'ai testé mon prototype en classe et observé les choses suivante. 
 
-    les participants semblent ne pas comprendre assez rapidement qu'il faut tourner l'oeuf pour le tableau 2. 
-    En entendant la narration j'ai pensé qu'il faudrait que ce soit plus claire, un peu mieux réalisé. La qualité sonore de la voix affecte beaucoup ceci je crois. 
+Les participants semblent ne pas comprendre assez rapidement qu'il faut tourner l'oeuf pour le tableau 2. 
+En entendant la narration j'ai pensé qu'il faudrait que ce soit plus claire, un peu mieux réalisé. La qualité sonore de la voix affecte beaucoup ceci je crois. 
 
 
   
