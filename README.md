@@ -30,18 +30,26 @@ J'ai ensuite eu ce bug par la suite avec les chansons et ça m'a créé une scè
 
 <video src="video/video_projet_2.mp4" width="600" controls></video>\
 
-**Dimanche 13 décembre**
+**Dimanche 13 décembre**\
 J'ai testé mon prototype en classe et observé les choses suivante. 
 
-- les participants semblent ne pas comprendre assez rapidement qu'il faut tourner l'oeuf pour le tableau 2. 
-- En entendant la narration j'ai pensé qu'il faudrait que ce soit plus claire, un peu mieux réalisé. La qualité sonore de la voix affecte beaucoup ceci je crois. 
+    les participants semblent ne pas comprendre assez rapidement qu'il faut tourner l'oeuf pour le tableau 2. 
+    En entendant la narration j'ai pensé qu'il faudrait que ce soit plus claire, un peu mieux réalisé. La qualité sonore de la voix affecte beaucoup ceci je crois. 
+
+
   
 -les commentaires que j'ai reçu- 
-_Éclater la narration : avoir plusieurs manière d'interagir avec l'oeuf_
-_Permettre l'interaction douce - explorer la fragilité de l'oeuf_
-_Surprendre la personne qui est habituée de shaker l'oeuf en le faisant briser quelque chose_
-_Aller vers la perte de sens - dérive vers l'absurde_
-_peaufiner une fin pour avoir un loop dans l'expérience_
+Éclater la narration : avoir plusieurs manière d'interagir avec l'oeuf
+Permettre l'interaction douce - explorer la fragilité de l'oeuf
+Surprendre la personne qui est habituée de shaker l'oeuf en le faisant briser quelque chose
+Aller vers la perte de sens - dérive vers l'absurde
+peaufiner une fin pour avoir un loop dans l'expérience
 
-<img src="test_classe.jpg" width="300" alt="Oeuf 3D">
+<img src="images/charles_oeuf.jpeg" width="300" alt="Charles Oeuf">
+
+**Oeuvre dans son contexte** 
+
+Pour ce qui est des prospectives du projet, j'ai imaginé exploiter le thème de l'origine de la vie en l'opposant à une machine (un bras mécanique) qui serait l'entité qui manipule avec un soin uncanny l'oeuf. Bien que le bras mécanique sois gros, grotesque, il est capable d'une extrême douceur lorsqu'il le veux. C'est cette one que j'aimerais explorer. Nous pouvons voir dans la video ci bas comment cela pourrait prendre forme. 
+
+<video src="video/oeuf_video.mp4" width="600" controls></video>\
 
