@@ -2,7 +2,7 @@
 // ADRESSE DU FEATHER
 // ========================================
 
-let ipFeather = "192.168.0.197";
+let ipFeather = "192.168.1.197";
 
 // 0 = mots et pluie, 1 = espace (terre), 2 = étoiles et mots
 let scene = 0;
